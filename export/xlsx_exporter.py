@@ -19,7 +19,7 @@ def _header(ws, cols: list[str]):
     ws.append(cols)
     for cell in ws[1]:
         cell.font = Font(bold=True)
-        cell.fill = PatternFill("solid", fgColor="D9E1F2")
+        cell.fill = PatternFill("solid", fgColor="FFD9E1F2")
 
 
 def _write_summary(ws, trips: list[dict]):
@@ -35,7 +35,7 @@ def _write_summary(ws, trips: list[dict]):
         f_sum += f
         h_sum += h
         g_sum += g
-    ws.append(["TOTAL", round(t_sum, 2), round(f_sum, 2), round(h_sum, 2), round(g_sum, 2)])
+    ws.append(["TOTAL", round(t_sum, 2), round(f_sum, 2), round(h_sum, 2), round(t_sum + f_sum + h_sum, 2)])
     for cell in ws[ws.max_row]:
         cell.font = Font(bold=True)
 
@@ -55,7 +55,7 @@ def _write_travel(ws, trips: list[dict]):
             f"{legs}{rt}",
             t["total_miles"],
             t["rate"],
-            t["total_amt"],
+            round(t["total_amt"], 2),
         ])
 
 

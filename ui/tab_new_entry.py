@@ -113,17 +113,23 @@ class TabNewEntry(QWidget):
             )
 
         hotel = self.hotel_widget.get_data()
-        receipt_filename = None
-        if hotel["receipt_path"]:
-            RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
-            dest = RECEIPTS_DIR / f"receipt_{trip_id}{hotel['receipt_path'].suffix}"
-            shutil.copy2(hotel["receipt_path"], dest)
-            receipt_filename = dest.name
-
-        db.save_hotel(
-            trip_id, hotel["hotel_name"], hotel["total_cost"],
-            receipt_filename, hotel["no_receipt"]
-        )
+        if hotel is not None:
+            receipt_filename = None
+            if hotel["receipt_path"]:
+                RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
+                dest = RECEIPTS_DIR / f"receipt_{trip_id}{hotel['receipt_path'].suffix}"
+                try:
+                    shutil.copy2(hotel["receipt_path"], dest)
+                    receipt_filename = dest.name
+                except OSError as e:
+                    self._error_label.setText(f"Could not copy receipt: {e}")
+                    self._error_label.setVisible(True)
+                    db.delete_trip(trip_id)
+                    return
+            db.save_hotel(
+                trip_id, hotel["hotel_name"], hotel["total_cost"],
+                receipt_filename, hotel["no_receipt"]
+            )
 
         self._reset_form()
         self.trip_saved.emit()

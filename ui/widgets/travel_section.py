@@ -141,7 +141,6 @@ class TravelSection(QWidget):
     def _on_driving_toggled(self, checked: bool):
         self._driving_form.setVisible(checked)
         self._recalculate()
-        self.changed.emit()
 
     def _on_route_changed(self, _index: int = 0):
         is_custom = self.route_combo.currentData() is None

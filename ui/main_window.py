@@ -1,6 +1,7 @@
-from PyQt6.QtWidgets import QMainWindow, QTabWidget, QLabel
+from PyQt6.QtWidgets import QMainWindow, QTabWidget
 from ui.tab_new_entry import TabNewEntry
 from ui.tab_history import TabHistory
+from ui.tab_reports import TabReports
 
 
 class MainWindow(QMainWindow):
@@ -12,12 +13,13 @@ class MainWindow(QMainWindow):
         self.tabs = QTabWidget()
         self.setCentralWidget(self.tabs)
 
-        self.tab_new = TabNewEntry()
+        self.tab_new     = TabNewEntry()
         self.tab_history = TabHistory()
+        self.tab_reports = TabReports()
 
-        self.tabs.addTab(self.tab_new, "New Entry")
+        self.tabs.addTab(self.tab_new,     "New Entry")
         self.tabs.addTab(self.tab_history, "History")
-        self.tabs.addTab(QLabel("Reports — coming soon"), "Reports")
+        self.tabs.addTab(self.tab_reports, "Reports")
 
         self.tab_new.trip_saved.connect(self.tab_history.refresh)
         self.tabs.currentChanged.connect(self._on_tab_changed)

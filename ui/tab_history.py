@@ -4,6 +4,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt
 import db
+import constants
 
 
 class TabHistory(QWidget):
@@ -113,5 +114,12 @@ class TabHistory(QWidget):
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
         )
         if reply == QMessageBox.StandardButton.Yes:
+            detail = db.get_trip_detail(trip_id)
+            if detail.get("hotel") and detail["hotel"].get("receipt_file"):
+                receipt_path = constants.RECEIPTS_DIR / detail["hotel"]["receipt_file"]
+                try:
+                    receipt_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
             db.delete_trip(trip_id)
             self.refresh()

@@ -24,7 +24,7 @@ def _header(ws, cols: list[str]):
 
 def _write_summary(ws, trips: list[dict]):
     _header(ws, ["Date Range", "Travel $", "Food $", "Hotel $", "Grand Total $"])
-    t_sum = f_sum = h_sum = g_sum = 0.0
+    t_sum = f_sum = h_sum = 0.0
     for trip in trips:
         t = round(trip["travel"]["total_amt"], 2) if trip.get("travel") else 0
         f = round(sum(e["day_total"] for e in trip.get("food", [])), 2)
@@ -34,7 +34,6 @@ def _write_summary(ws, trips: list[dict]):
         t_sum += t
         f_sum += f
         h_sum += h
-        g_sum += g
     ws.append(["TOTAL", round(t_sum, 2), round(f_sum, 2), round(h_sum, 2), round(t_sum + f_sum + h_sum, 2)])
     for cell in ws[ws.max_row]:
         cell.font = Font(bold=True)

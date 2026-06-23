@@ -121,9 +121,12 @@ def get_all_trips(db_path=None) -> list[dict]:
 
 def get_trip_detail(trip_id: int, db_path=None) -> dict:
     with get_connection(db_path) as conn:
-        trip = dict(conn.execute(
+        row = conn.execute(
             "SELECT id, start_date, end_date FROM trips WHERE id = ?", (trip_id,)
-        ).fetchone())
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"No trip found with id={trip_id}")
+        trip = dict(row)
 
         travel_row = conn.execute(
             "SELECT * FROM travel WHERE trip_id = ?", (trip_id,)

@@ -86,6 +86,13 @@ class TabNewEntry(QWidget):
     def _submit(self):
         self._error_label.setVisible(False)
 
+        start_py = self.start_date.date().toPyDate()
+        end_py   = self.end_date.date().toPyDate()
+        if end_py < start_py:
+            self._error_label.setText("End date must be on or after start date.")
+            self._error_label.setVisible(True)
+            return
+
         hotel_error = self.hotel_widget.validate()
         if hotel_error:
             self._error_label.setText(hotel_error)
@@ -96,40 +103,44 @@ class TabNewEntry(QWidget):
         end = self.end_date.date().toString("yyyy-MM-dd")
         trip_id = db.save_trip(start, end)
 
-        travel = self.travel_widget.get_data()
-        if travel:
-            db.save_travel(
-                trip_id, travel["mode"], travel["legs"],
-                travel["roundtrip"], travel["total_miles"],
-                travel["rate"], travel["total_amt"]
-            )
+        try:
+            travel = self.travel_widget.get_data()
+            if travel:
+                db.save_travel(
+                    trip_id, travel["mode"], travel["legs"],
+                    travel["roundtrip"], travel["total_miles"],
+                    travel["rate"], travel["total_amt"]
+                )
 
-        for entry in self.food_widget.get_data():
-            db.save_food_entry(
-                trip_id, entry["entry_date"],
-                entry["breakfast"], entry["lunch"],
-                entry["dinner"], entry["incidentals"],
-                entry["day_total"]
-            )
+            for entry in self.food_widget.get_data():
+                db.save_food_entry(
+                    trip_id, entry["entry_date"],
+                    entry["breakfast"], entry["lunch"],
+                    entry["dinner"], entry["incidentals"],
+                    entry["day_total"]
+                )
 
-        hotel = self.hotel_widget.get_data()
-        if hotel is not None:
-            receipt_filename = None
-            if hotel["receipt_path"]:
-                RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
-                dest = RECEIPTS_DIR / f"receipt_{trip_id}{hotel['receipt_path'].suffix}"
-                try:
-                    shutil.copy2(hotel["receipt_path"], dest)
-                    receipt_filename = dest.name
-                except OSError as e:
-                    self._error_label.setText(f"Could not copy receipt: {e}")
-                    self._error_label.setVisible(True)
-                    db.delete_trip(trip_id)
-                    return
-            db.save_hotel(
-                trip_id, hotel["hotel_name"], hotel["total_cost"],
-                receipt_filename, hotel["no_receipt"]
-            )
+            hotel = self.hotel_widget.get_data()
+            if hotel is not None:
+                receipt_filename = None
+                if hotel["receipt_path"]:
+                    RECEIPTS_DIR.mkdir(parents=True, exist_ok=True)
+                    dest = RECEIPTS_DIR / f"receipt_{trip_id}{hotel['receipt_path'].suffix}"
+                    try:
+                        shutil.copy2(hotel["receipt_path"], dest)
+                        receipt_filename = dest.name
+                    except OSError as e:
+                        self._error_label.setText(f"Could not copy receipt: {e}")
+                        self._error_label.setVisible(True)
+                        db.delete_trip(trip_id)
+                        return
+                db.save_hotel(
+                    trip_id, hotel["hotel_name"], hotel["total_cost"],
+                    receipt_filename, hotel["no_receipt"]
+                )
+        except Exception:
+            db.delete_trip(trip_id)
+            raise
 
         self._reset_form()
         self.trip_saved.emit()

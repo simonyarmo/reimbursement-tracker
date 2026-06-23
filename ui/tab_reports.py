@@ -96,5 +96,9 @@ class TabReports(QWidget):
             return
 
         output = Path.home() / "Desktop" / filename
-        generate_report(trips, output)
+        try:
+            generate_report(trips, output)
+        except OSError as e:
+            QMessageBox.critical(self, "Save Failed", f"Could not write report to:\n{output}\n\n{e}")
+            return
         QMessageBox.information(self, "Report Generated", f"Saved to:\n{output}")

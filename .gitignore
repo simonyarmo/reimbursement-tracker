@@ -8,3 +8,9 @@ dist/
 build/
 .env
 *.db
+*.spec
+claude.md
+.claude/
+docs/
+.superpowers/
+ReimbursementTracker.spec

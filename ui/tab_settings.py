@@ -10,8 +10,9 @@ import db
 class TabSettings(QWidget):
     settings_changed = pyqtSignal(float, dict)  # mileage_rate, meal_rates
 
-    def __init__(self, parent=None):
+    def __init__(self, db_path=None, parent=None):
         super().__init__(parent)
+        self._db_path = db_path
         self._setup_ui()
         self._load()
 
@@ -24,7 +25,7 @@ class TabSettings(QWidget):
 
         self.mileage_spin = QDoubleSpinBox()
         self.mileage_spin.setDecimals(4)
-        self.mileage_spin.setRange(0.0001, 9.9999)
+        self.mileage_spin.setRange(0.01, 9.9999)
         form.addRow("Mileage Rate ($/mile):", self.mileage_spin)
 
         self.breakfast_spin = QDoubleSpinBox()
@@ -66,7 +67,7 @@ class TabSettings(QWidget):
         layout.addStretch()
 
     def _load(self):
-        s = db.get_settings()
+        s = db.get_settings(self._db_path)
         self.mileage_spin.setValue(s["mileage_rate"])
         self.breakfast_spin.setValue(s["breakfast"])
         self.lunch_spin.setValue(s["lunch"])
@@ -82,7 +83,7 @@ class TabSettings(QWidget):
             "incidentals":  self.incidentals_spin.value(),
         }
         try:
-            db.save_settings(rates)
+            db.save_settings(rates, self._db_path)
         except Exception as e:
             self._status_label.setText(f"Error saving settings: {e}")
             self._status_label.setStyleSheet("color: red;")
@@ -95,6 +96,8 @@ class TabSettings(QWidget):
         self.settings_changed.emit(rates["mileage_rate"], meal_rates)
 
     def _reset_to_defaults(self):
+        # Restores spinbox values only — does not save to DB or update the New Entry tab.
+        # Call Save to persist and propagate the reset values.
         self.mileage_spin.setValue(constants.MILEAGE_RATE)
         self.breakfast_spin.setValue(constants.MEAL_RATES["breakfast"])
         self.lunch_spin.setValue(constants.MEAL_RATES["lunch"])

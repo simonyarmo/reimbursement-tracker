@@ -192,7 +192,13 @@ def get_settings(db_path=None) -> dict[str, float]:
     return {k: stored.get(k, defaults[k]) for k in defaults}
 
 
+_SETTINGS_KEYS = frozenset({"mileage_rate", "breakfast", "lunch", "dinner", "incidentals"})
+
+
 def save_settings(rates: dict[str, float], db_path=None) -> None:
+    unknown = set(rates) - _SETTINGS_KEYS
+    if unknown:
+        raise ValueError(f"Unknown setting keys: {unknown}")
     with get_connection(db_path) as conn:
         for key, value in rates.items():
             conn.execute(

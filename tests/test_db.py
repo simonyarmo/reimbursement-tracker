@@ -1,8 +1,10 @@
 import pytest
 from db import (
     save_trip, save_travel, save_food_entry, save_hotel,
-    get_all_trips, get_trip_detail, delete_trip, get_trips_for_period
+    get_all_trips, get_trip_detail, delete_trip, get_trips_for_period,
+    get_settings, save_settings,
 )
+import constants
 
 
 def test_save_and_list_trip(tmp_db):
@@ -82,3 +84,34 @@ def test_get_trips_for_period(tmp_db):
     trips = get_trips_for_period("2026-06-01", "2026-06-30", tmp_db)
     assert len(trips) == 1
     assert trips[0]["start_date"] == "2026-06-01"
+
+
+def test_get_settings_returns_defaults_when_empty(tmp_db):
+    s = get_settings(tmp_db)
+    assert s["mileage_rate"] == pytest.approx(constants.MILEAGE_RATE)
+    assert s["breakfast"]    == pytest.approx(constants.MEAL_RATES["breakfast"])
+    assert s["lunch"]        == pytest.approx(constants.MEAL_RATES["lunch"])
+    assert s["dinner"]       == pytest.approx(constants.MEAL_RATES["dinner"])
+    assert s["incidentals"]  == pytest.approx(constants.MEAL_RATES["incidentals"])
+
+
+def test_save_and_get_settings(tmp_db):
+    save_settings({
+        "mileage_rate": 0.75,
+        "breakfast": 25.00,
+        "lunch": 27.00,
+        "dinner": 38.00,
+        "incidentals": 6.00,
+    }, tmp_db)
+    s = get_settings(tmp_db)
+    assert s["mileage_rate"] == pytest.approx(0.75)
+    assert s["breakfast"]    == pytest.approx(25.00)
+    assert s["dinner"]       == pytest.approx(38.00)
+
+
+def test_save_settings_overwrites_existing(tmp_db):
+    save_settings({"mileage_rate": 0.75, "breakfast": 25.0,
+                   "lunch": 27.0, "dinner": 38.0, "incidentals": 6.0}, tmp_db)
+    save_settings({"mileage_rate": 0.85, "breakfast": 25.0,
+                   "lunch": 27.0, "dinner": 38.0, "incidentals": 6.0}, tmp_db)
+    assert get_settings(tmp_db)["mileage_rate"] == pytest.approx(0.85)

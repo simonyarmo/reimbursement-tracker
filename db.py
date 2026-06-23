@@ -54,6 +54,10 @@ def init_db(db_path=None):
                 receipt_file TEXT,
                 no_receipt   INTEGER NOT NULL DEFAULT 0
             );
+            CREATE TABLE IF NOT EXISTS settings (
+                key   TEXT PRIMARY KEY,
+                value REAL NOT NULL
+            );
         """)
 
 
@@ -172,3 +176,27 @@ def get_trips_for_period(start: str, end: str, db_path=None) -> list[dict]:
             (start, end)
         ).fetchall()
     return [get_trip_detail(row["id"], db_path) for row in rows]
+
+
+def get_settings(db_path=None) -> dict[str, float]:
+    defaults = {
+        "mileage_rate": constants.MILEAGE_RATE,
+        "breakfast":    constants.MEAL_RATES["breakfast"],
+        "lunch":        constants.MEAL_RATES["lunch"],
+        "dinner":       constants.MEAL_RATES["dinner"],
+        "incidentals":  constants.MEAL_RATES["incidentals"],
+    }
+    with get_connection(db_path) as conn:
+        rows = conn.execute("SELECT key, value FROM settings").fetchall()
+    stored = {row["key"]: row["value"] for row in rows}
+    return {k: stored.get(k, defaults[k]) for k in defaults}
+
+
+def save_settings(rates: dict[str, float], db_path=None) -> None:
+    with get_connection(db_path) as conn:
+        for key, value in rates.items():
+            conn.execute(
+                "INSERT INTO settings (key, value) VALUES (?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                (key, value),
+            )

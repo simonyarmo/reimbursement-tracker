@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (
     QSpinBox, QPushButton, QMessageBox, QButtonGroup, QRadioButton,
 )
 import db
-from export.xlsx_exporter import generate_report
+from export.pdf_exporter import generate_report
 
 
 class TabReports(QWidget):
@@ -81,12 +81,12 @@ class TabReports(QWidget):
             _, last_day = calendar.monthrange(year, month)
             start = f"{year:04d}-{month:02d}-01"
             end   = f"{year:04d}-{month:02d}-{last_day:02d}"
-            filename = f"Reimbursements_{self.month_combo.currentText()}_{year}.xlsx"
+            filename = f"Reimbursements_{self.month_combo.currentText()}_{year}.pdf"
         else:
             year = self.year_spin.value()
             start = f"{year:04d}-01-01"
             end   = f"{year:04d}-12-31"
-            filename = f"Reimbursements_{year}.xlsx"
+            filename = f"Reimbursements_{year}.pdf"
 
         trips = db.get_trips_for_period(start, end)
         if not trips:

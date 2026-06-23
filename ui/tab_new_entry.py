@@ -83,6 +83,10 @@ class TabNewEntry(QWidget):
         end = self.end_date.date().toPyDate()
         self.food_widget.set_date_range(start, end)
 
+    def refresh_rates(self, mileage_rate: float, meal_rates: dict) -> None:
+        self.travel_widget.set_mileage_rate(mileage_rate)
+        self.food_widget.set_meal_rates(meal_rates)
+
     def _submit(self):
         self._error_label.setVisible(False)
 

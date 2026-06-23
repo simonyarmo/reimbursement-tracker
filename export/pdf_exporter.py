@@ -10,6 +10,7 @@ _HDR_H = 7
 
 def _sanitize_text(text: str) -> str:
     """Convert unicode characters to latin-1 compatible equivalents."""
+    text = text.replace("—", " - ")  # em-dash to spaced hyphen
     text = text.replace("–", "-")  # en-dash to hyphen
     text = text.replace("→", "->")  # right arrow to hyphen-greater
     return text
@@ -117,8 +118,8 @@ def _write_travel(pdf: FPDF, trips: list[dict]) -> None:
         _data_row(pdf, [
             f"{trip['start_date']} – {trip['end_date']}",
             legs_str,
-            t["total_miles"],
-            t["rate"],
+            f"{int(round(t['total_miles']))}",
+            f"${t['rate']:.2f}",
             f"${round(t['total_amt'], 2):.2f}",
         ], widths, i % 2 == 1)
         i += 1
@@ -175,8 +176,8 @@ def _write_receipts(pdf: FPDF, trips: list[dict]) -> None:
         pdf.add_page()
         hotel_name = trip["hotel"].get("hotel_name") or "Hotel"
         label = (
-            f"Receipt - {trip['start_date']} - {trip['end_date']}"
-            f" - {hotel_name}"
+            f"Receipt — {trip['start_date']} – {trip['end_date']}"
+            f" — {hotel_name}"
         )
         pdf.set_font("Helvetica", style="B", size=11)
         pdf.cell(0, 10, _sanitize_text(label), new_x="LMARGIN", new_y="NEXT")

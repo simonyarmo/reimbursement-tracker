@@ -52,6 +52,7 @@ class TravelSection(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._leg_rows: list[_LegRow] = []
+        self._rate: float = MILEAGE_RATE
         self._setup_ui()
 
     def _setup_ui(self):
@@ -179,23 +180,27 @@ class TravelSection(QWidget):
 
     def _recalculate(self):
         legs = self._build_legs()
-        result = calculate_travel(legs, self.roundtrip_radio.isChecked())
+        result = calculate_travel(legs, self.roundtrip_radio.isChecked(), self._rate)
         self._total_label.setText(
             f"Total: {result['total_miles']:.1f} miles = ${result['total_amt']:.2f}"
         )
         self.changed.emit()
+
+    def set_mileage_rate(self, rate: float) -> None:
+        self._rate = rate
+        self._recalculate()
 
     def get_data(self) -> dict | None:
         if not self.driving_cb.isChecked():
             return None
         legs = self._build_legs()
         roundtrip = self.roundtrip_radio.isChecked()
-        calc = calculate_travel(legs, roundtrip)
+        calc = calculate_travel(legs, roundtrip, self._rate)
         return {
             "mode": "driving",
             "legs": legs,
             "roundtrip": roundtrip,
             "total_miles": calc["total_miles"],
-            "rate": MILEAGE_RATE,
+            "rate": self._rate,
             "total_amt": calc["total_amt"],
         }

@@ -1,3 +1,4 @@
+import pytest
 from food_calc import calculate_food_day, calculate_food_total
 
 
@@ -31,3 +32,8 @@ def test_total_two_days():
 
 def test_total_empty():
     assert calculate_food_total([]) == 0.0
+
+
+def test_custom_meal_rates():
+    custom = {"breakfast": 25.0, "lunch": 30.0, "dinner": 40.0, "incidentals": 10.0}
+    assert calculate_food_day(True, True, False, False, custom) == pytest.approx(55.0)
